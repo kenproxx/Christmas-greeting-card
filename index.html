@@ -365,9 +365,11 @@
 
         <div class="page-right" id="pageRight">
           <h2 id="salutation">Kính gửi Quý vị,</h2>
+          <div id="greetingBody">
           <p>Trong đêm thánh Giáng Sinh, khi ánh sao Bêlem bừng sáng trên hang đá, Chúa Hài Đồng đã đến giữa chúng ta, mang theo bình an và hy vọng cho toàn thế giới.</p>
           <p>Nguyện xin Chúa Hài Đồng, qua lời chuyển cầu của Đức Mẹ Maria và Thánh Cả Giuse, ban cho <span id="blessTarget">quý vị</span> một mùa Giáng Sinh an lành, ấm áp bên gia đình, tràn đầy ơn thánh, sức khỏe và niềm vui.</p>
           <p>Chúc mừng Giáng Sinh và Năm Mới bình an!</p>
+          </div>
           <p class="signature">Thân mến,<br><strong>Maria Hòa</strong></p>
           <p class="year-line">Giáng Sinh 2026</p>
         </div>
@@ -412,37 +414,115 @@
     return prefix + " " + (t ? t + " " : "") + n + ",";
   }
 
-  var params = new URLSearchParams(window.location.search);
-  var title = params.get("title") || "";
-  var to = params.get("to") || params.get("name") || "";
-  var salutation = buildSalutation(title, to);
-
-  var salEl = document.getElementById("salutation");
-  if (salEl) salEl.textContent = salutation;
-  // "ban cho ..." dùng danh xưng + tên người nhận, không có tên thì giữ "quý vị".
-  var blessEl = document.getElementById("blessTarget");
-  if (blessEl) {
-    var tn = to.trim();
-    if (tn) {
-      var t2 = title.trim();
-      var lowN2 = tn.toLowerCase(), lowT2 = t2.toLowerCase();
-      blessEl.textContent = (t2 && (lowN2 === lowT2 || lowN2.indexOf(lowT2 + " ") === 0)) ? tn : (t2 ? t2 + " " + tn : tn);
-    } else {
-      blessEl.textContent = "quý vị";
+  /* ---------- Link thiệp: mã hóa + ký kiểm tra ----------
+     Link mới do trang tạo thiệp sinh ra có dạng /?c=<payload>.<chữ ký>, trong đó
+     payload là JSON {v, t (danh xưng), n (tên), m (lời chúc)} mã base64url, còn
+     chữ ký là SHA-256 của (payload + mã bí mật chung). Người nhận mở link:
+     trang giải mã, tính lại chữ ký và chỉ dùng nội dung khi khớp — sửa một ký
+     tự trong link cũng làm chữ ký sai và thiệp trở về bản chung. Lưu ý: mã bí
+     mật nằm trong code trang (không có server) nên chỉ chống sửa link tình cờ,
+     không chống được người cố tình đọc code để giả mạo.
+     Link cũ dạng ?title=&to= vẫn mở được để các thiệp đã gửi trước đây không hỏng. */
+  var CARD_SALT = "maria-hoa-giang-sinh-2026";
+  function b64urlEncode(str){
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64urlDecode(s){
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function cyrb53(str, seed){
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+  function computeSig(payloadB64){
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(payloadB64 + "|" + CARD_SALT))
+        .then(function(buf){
+          var bytes = new Uint8Array(buf), hex = "";
+          for (var i = 0; i < 16; i++) hex += bytes[i].toString(16).padStart(2, "0");
+          return hex;
+        });
+    }
+    return Promise.resolve(cyrb53(payloadB64 + "|" + CARD_SALT, 7) + cyrb53(payloadB64 + "|" + CARD_SALT, 13));
+  }
+  function displayNameOf(title, name){
+    var t = (title || "").trim(), n = (name || "").trim();
+    if (!n) return "";
+    if (t) {
+      var lowN = n.toLowerCase(), lowT = t.toLowerCase();
+      if (lowN === lowT || lowN.indexOf(lowT + " ") === 0) return n;
+      return t + " " + n;
+    }
+    return n;
+  }
+  function resolveCardData(){
+    var params = new URLSearchParams(window.location.search);
+    var c = params.get("c") || "";
+    if (c) {
+      var parts = c.split(".");
+      if (parts.length === 2) {
+        return computeSig(parts[0]).then(function(sig){
+          if (sig !== parts[1]) return { title: "", to: "", message: "" }; // chữ ký sai: về thiệp chung
+          try {
+            var data = JSON.parse(b64urlDecode(parts[0]));
+            if (data && typeof data === "object") {
+              return { title: String(data.t || ""), to: String(data.n || ""), message: String(data.m || "") };
+            }
+          } catch (e) { /* payload hỏng: về thiệp chung */ }
+          return { title: "", to: "", message: "" };
+        }).catch(function(){ return { title: "", to: "", message: "" }; });
+      }
+      return Promise.resolve({ title: "", to: "", message: "" });
+    }
+    // Link cũ (?title=&to=) vẫn mở được.
+    return Promise.resolve({ title: params.get("title") || "", to: params.get("to") || params.get("name") || "", message: "" });
+  }
+  function applyCardData(data){
+    var title = data.title, to = data.to;
+    var salutation = buildSalutation(title, to);
+    var salEl = document.getElementById("salutation");
+    if (salEl) salEl.textContent = salutation;
+    // "ban cho ..." dùng danh xưng + tên người nhận, không có tên thì giữ "quý vị".
+    var blessEl = document.getElementById("blessTarget");
+    if (blessEl) blessEl.textContent = displayNameOf(title, to) || "quý vị";
+    var coverTo = document.getElementById("coverTo");
+    if (coverTo) {
+      // Bìa chỉ ghi "Dành tặng: Cha Giuse" — không ghi "Kính gửi"/"Thân gửi".
+      var displayName = displayNameOf(title, to);
+      coverTo.textContent = displayName ? "Dành tặng: " + displayName : "Dành tặng quý vị";
+    }
+    // Lời chúc riêng (nếu có trong link) thay toàn bộ lời chúc mặc định.
+    var msg = (data.message || "").trim();
+    if (msg) {
+      var body = document.getElementById("greetingBody");
+      if (body) {
+        while (body.firstChild) body.removeChild(body.firstChild);
+        msg.split(/\n\s*\n/).forEach(function(chunk){
+          var text = chunk.replace(/\s*\n\s*/g, " ").trim();
+          if (!text) return;
+          var p = document.createElement("p");
+          p.textContent = text;
+          body.appendChild(p);
+        });
+      }
     }
   }
-  var coverTo = document.getElementById("coverTo");
-  if (coverTo) {
-    // Bìa chỉ ghi "Dành tặng: Cha Giuse" — không ghi "Kính gửi"/"Thân gửi".
-    var tn = to.trim();
-    var displayName = "";
-    if (tn) {
-      var t3 = title.trim();
-      var lowN3 = tn.toLowerCase(), lowT3 = t3.toLowerCase();
-      displayName = (t3 && (lowN3 === lowT3 || lowN3.indexOf(lowT3 + " ") === 0)) ? tn : (t3 ? t3 + " " + tn : tn);
-    }
-    coverTo.textContent = displayName ? "Dành tặng: " + displayName : "Dành tặng quý vị";
-  }
+  resolveCardData().then(applyCardData);
   /* ---------- Open / close ---------- */
   var book = document.getElementById("book");
   var cover = document.getElementById("cover");

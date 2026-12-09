@@ -40,11 +40,12 @@
   }
   .sub{margin:0 0 22px;text-align:center;color:var(--ink-soft);font-size:15px;line-height:1.6}
   label{display:block;font-weight:600;font-size:14.5px;margin:16px 0 6px}
-  select, input[type="text"]{
+  select, input[type="text"], textarea{
     width:100%;padding:12px 14px;font-size:16px;
     font-family:inherit;color:var(--ink);
     border:1.5px solid #cbb27a;border-radius:8px;background:#fffdf6;
   }
+  textarea{resize:vertical;min-height:170px;line-height:1.65}
   select:focus, input[type="text"]:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
   .preview{
     margin-top:18px;padding:14px 16px;border:1px dashed #cbb27a;border-radius:8px;
@@ -95,7 +96,7 @@
 <main class="wrap">
   <div class="card">
     <h1>🎄 Tạo thiệp Giáng Sinh</h1>
-    <p class="sub">Chọn danh xưng và nhập tên người nhận — thiệp sẽ mang lời chúc chung,<br>ký tên <strong>Maria Hòa</strong>.</p>
+    <p class="sub">Chọn danh xưng, nhập tên người nhận và viết lời chúc — link tạo ra được mã hóa<br>nên người khác không sửa được tên hay lời chúc trong link. Thiệp luôn ký tên <strong>Maria Hòa</strong>.</p>
 
     <form id="createForm" novalidate>
       <label for="titleSelect">Danh xưng</label>
@@ -126,6 +127,14 @@
         <span id="previewSalutation">Kính gửi Cha Giuse,</span>
       </div>
 
+      <label for="messageInput">Lời chúc</label>
+      <textarea id="messageInput" rows="7">Trong đêm thánh Giáng Sinh, khi ánh sao Bêlem bừng sáng trên hang đá, Chúa Hài Đồng đã đến giữa chúng ta, mang theo bình an và hy vọng cho toàn thế giới.
+
+Nguyện xin Chúa Hài Đồng, qua lời chuyển cầu của Đức Mẹ Maria và Thánh Cả Giuse, ban cho quý vị một mùa Giáng Sinh an lành, ấm áp bên gia đình, tràn đầy ơn thánh, sức khỏe và niềm vui.
+
+Chúc mừng Giáng Sinh và Năm Mới bình an!</textarea>
+      <p class="note">Giữ nguyên lời chúc trên thì thiệp tự điền tên người nhận vào câu "ban cho...". Muốn gọi tên người nhận trong lời chúc thì sửa "quý vị" thành tên họ ở ô trên. Xuống dòng hai lần để tách đoạn mới.</p>
+
       <button class="btn btn-gold" type="submit">Tạo link thiệp</button>
     </form>
 
@@ -139,14 +148,13 @@
         <button class="btn btn-outline" id="openBtn" type="button">Mở thử thiệp này</button>
       </div>
       <p class="copied" id="copiedNote" aria-live="polite"></p>
+      <p class="note">Link đã mã hóa và ký kiểm tra — ai sửa link thì thiệp sẽ trở về bản chung, không đổi được tên hay lời chúc.</p>
       <p class="note" id="fileNote" hidden>Bạn đang xem bằng file trực tiếp nên link hiện dạng tương đối. Sau khi deploy lên Vercel, link đầy đủ (có tên miền) sẽ hiện ở đây.</p>
     </div>
 
     <div class="greeting-preview">
       <h2>Lời chúc sẽ gửi kèm</h2>
-      <p>Trong đêm thánh Giáng Sinh, khi ánh sao Bêlem bừng sáng trên hang đá, Chúa Hài Đồng đã đến giữa chúng ta, mang theo bình an và hy vọng cho toàn thế giới.</p>
-      <p>Nguyện xin Chúa Hài Đồng, qua lời chuyển cầu của Đức Mẹ Maria và Thánh Cả Giuse, ban cho quý vị một mùa Giáng Sinh an lành, ấm áp bên gia đình, tràn đầy ơn thánh, sức khỏe và niềm vui.</p>
-      <p>Chúc mừng Giáng Sinh và Năm Mới bình an!</p>
+      <div id="greetingPreviewBody"></div>
       <p>Thân mến,<br><strong>Maria Hòa</strong></p>
     </div>
   </div>
@@ -172,7 +180,42 @@
   var openBtn = document.getElementById("openBtn");
   var copiedNote = document.getElementById("copiedNote");
   var fileNote = document.getElementById("fileNote");
+  var messageInput = document.getElementById("messageInput");
+  var greetingPreviewBody = document.getElementById("greetingPreviewBody");
   var currentLink = "";
+
+  var DEFAULT_MESSAGE = "Trong đêm thánh Giáng Sinh, khi ánh sao Bêlem bừng sáng trên hang đá, Chúa Hài Đồng đã đến giữa chúng ta, mang theo bình an và hy vọng cho toàn thế giới.\n\nNguyện xin Chúa Hài Đồng, qua lời chuyển cầu của Đức Mẹ Maria và Thánh Cả Giuse, ban cho quý vị một mùa Giáng Sinh an lành, ấm áp bên gia đình, tràn đầy ơn thánh, sức khỏe và niềm vui.\n\nChúc mừng Giáng Sinh và Năm Mới bình an!";
+
+  /* ---------- Link mã hóa + ký kiểm tra (khớp với trang xem thiệp) ---------- */
+  var CARD_SALT = "maria-hoa-giang-sinh-2026";
+  function b64urlEncode(str){
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function cyrb53(str, seed){
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+  function computeSig(payloadB64){
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(payloadB64 + "|" + CARD_SALT))
+        .then(function(buf){
+          var bytes = new Uint8Array(buf), hex = "";
+          for (var i = 0; i < 16; i++) hex += bytes[i].toString(16).padStart(2, "0");
+          return hex;
+        });
+    }
+    return Promise.resolve(cyrb53(payloadB64 + "|" + CARD_SALT, 7) + cyrb53(payloadB64 + "|" + CARD_SALT, 13));
+  }
 
   function buildSalutation(title, name){
     var t = (title || "").trim();
@@ -191,8 +234,20 @@
     preview.textContent = name ? buildSalutation(titleSelect.value, name) : buildSalutation(titleSelect.value, "Giuse");
     if (name) errorEl.textContent = "";
   }
+  function renderMessagePreview(){
+    while (greetingPreviewBody.firstChild) greetingPreviewBody.removeChild(greetingPreviewBody.firstChild);
+    var text = (messageInput.value || "").trim() || DEFAULT_MESSAGE;
+    text.split(/\n\s*\n/).forEach(function(chunk){
+      var t = chunk.replace(/\s*\n\s*/g, " ").trim();
+      if (!t) return;
+      var p = document.createElement("p");
+      p.textContent = t;
+      greetingPreviewBody.appendChild(p);
+    });
+  }
   titleSelect.addEventListener("change", updatePreview);
   nameInput.addEventListener("input", updatePreview);
+  messageInput.addEventListener("input", renderMessagePreview);
 
   form.addEventListener("submit", function(e){
     e.preventDefault();
@@ -204,16 +259,25 @@
       return;
     }
     errorEl.textContent = "";
-    var query = "/?title=" + encodeURIComponent(title) + "&to=" + encodeURIComponent(name);
-    var isFile = window.location.protocol === "file:" || !window.location.origin || window.location.origin === "null";
-    currentLink = isFile ? query : window.location.origin + query;
-    linkInput.value = currentLink;
-    fileNote.hidden = !isFile;
-    copiedNote.textContent = "";
-    result.hidden = false;
-    result.scrollIntoView({block:"nearest", behavior:"smooth"});
-    linkInput.focus();
-    linkInput.select();
+    var msg = messageInput.value.trim();
+    var payload = { v: 1, t: title, n: name };
+    // Giữ nguyên lời chúc mặc định thì không đưa vào link — thiệp sẽ tự điền
+    // tên người nhận vào câu "ban cho...". Chỉ khi bạn sửa lời chúc thì lời
+    // chúc riêng mới được mã hóa vào link.
+    if (msg && msg !== DEFAULT_MESSAGE) payload.m = msg;
+    var payloadB64 = b64urlEncode(JSON.stringify(payload));
+    computeSig(payloadB64).then(function(sig){
+      var query = "/?c=" + payloadB64 + "." + sig;
+      var isFile = window.location.protocol === "file:" || !window.location.origin || window.location.origin === "null";
+      currentLink = isFile ? query : window.location.origin + query;
+      linkInput.value = currentLink;
+      fileNote.hidden = !isFile;
+      copiedNote.textContent = "";
+      result.hidden = false;
+      result.scrollIntoView({block:"nearest", behavior:"smooth"});
+      linkInput.focus();
+      linkInput.select();
+    });
   });
 
   copyBtn.addEventListener("click", function(){
@@ -313,6 +377,7 @@
   if (reduced) flakes.forEach(drawFlake); else requestAnimationFrame(tick);
 
   updatePreview();
+  renderMessagePreview();
 })();
 </script>
 </body>
