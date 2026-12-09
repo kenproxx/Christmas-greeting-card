@@ -46,7 +46,10 @@ dùng cá nhân) nên dùng hai font Google Fonts trên thay thế.
 1. Mở `https://<tên-miền-của-bạn>/tao-thiep`.
 2. Chọn **danh xưng** (Đức Cha, Cha, Thầy, Sơ, Ông, Bà, Cô, Chú, Bác, Dì, Anh, Chị,
    Em, Bạn, Con), nhập **tên người nhận**, ví dụ `Giuse`, và sửa **lời chúc** trong
-   ô textbox nếu muốn (đã có sẵn lời chúc mặc định, xuống dòng hai lần để tách đoạn).
+   ô textbox nếu muốn. Lời chúc tự điền tên người nhận vào câu "ban cho..."
+   (mặc định là Cha Giuse); bạn sửa tay trong ô này thì thiệp giữ nguyên lời đó,
+   không tự cập nhật nữa (có nút "Khôi phục lời chúc mặc định" để về lại tự động).
+   Xuống dòng hai lần để tách đoạn.
 3. Bấm **Tạo link thiệp** → bấm **Sao chép link** → gửi link đó cho người nhận.
    Link có dạng mã hóa: `https://<tên-miền-của-bạn>/?c=<chuỗi mã hóa>.<chữ ký>`
    — tên, danh xưng và lời chúc nằm trong chuỗi mã hóa kèm chữ ký kiểm tra
@@ -54,8 +57,8 @@ dùng cá nhân) nên dùng hai font Google Fonts trên thay thế.
    hay lời chúc. Link cũ dạng `?title=&to=` vẫn mở được để các thiệp đã gửi
    trước đây không hỏng.
 4. Người nhận mở link sẽ thấy thiệp với lời chào riêng, ví dụ
-   "Kính gửi Cha Giuse,", và câu "ban cho Cha Giuse một mùa Giáng Sinh an lành..."
-   (khi dùng lời chúc mặc định). Lời chúc và chữ ký "Maria Hòa" là chung cho mọi người.
+   "Kính gửi Cha Giuse,", và câu "ban cho Cha Giuse một mùa Giáng Sinh an lành...".
+   Lời chúc và chữ ký "Maria Hòa" là chung cho mọi người.
 5. Bấm **Mở thử thiệp này** để xem trước thiệp trước khi gửi.
 
 Lưu ý về link mã hóa: vì thiệp chạy hoàn toàn tĩnh, không có server nên mã bí mật

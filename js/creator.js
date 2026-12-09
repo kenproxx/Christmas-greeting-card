@@ -15,8 +15,10 @@
   var copiedNote = document.getElementById("copiedNote");
   var fileNote = document.getElementById("fileNote");
   var messageInput = document.getElementById("messageInput");
+  var resetMessageBtn = document.getElementById("resetMessageBtn");
   var greetingPreviewBody = document.getElementById("greetingPreviewBody");
   var currentLink = "";
+  var messageEdited = false;
 
 
   function updatePreview(){
@@ -35,9 +37,32 @@
       greetingPreviewBody.appendChild(p);
     });
   }
-  titleSelect.addEventListener("change", updatePreview);
-  nameInput.addEventListener("input", updatePreview);
-  messageInput.addEventListener("input", renderMessagePreview);
+  // Tự điền tên người nhận vào câu "ban cho..." trong lời chúc. Chưa sửa tay
+  // thì đổi danh xưng/tên ở trên là ô lời chúc cập nhật theo; đã sửa tay thì
+  // giữ nguyên lời bạn viết, không tự cập nhật nữa.
+  function autoFillMessage(){
+    if (messageEdited) return;
+    var who = displayNameOf(titleSelect.value, nameInput.value.trim() || "Giuse");
+    messageInput.value = DEFAULT_MESSAGE.replace("quý vị", who);
+  }
+  function onRecipientChange(){
+    autoFillMessage();
+    updatePreview();
+    renderMessagePreview();
+  }
+  titleSelect.addEventListener("change", onRecipientChange);
+  nameInput.addEventListener("input", onRecipientChange);
+  messageInput.addEventListener("input", function(){
+    messageEdited = true;
+    resetMessageBtn.hidden = false;
+    renderMessagePreview();
+  });
+  resetMessageBtn.addEventListener("click", function(){
+    messageEdited = false;
+    autoFillMessage();
+    resetMessageBtn.hidden = true;
+    renderMessagePreview();
+  });
 
   form.addEventListener("submit", function(e){
     e.preventDefault();
@@ -51,9 +76,9 @@
     errorEl.textContent = "";
     var msg = messageInput.value.trim();
     var payload = { v: 1, t: title, n: name };
-    // Giữ nguyên lời chúc mặc định thì không đưa vào link — thiệp sẽ tự điền
-    // tên người nhận vào câu "ban cho...". Chỉ khi bạn sửa lời chúc thì lời
-    // chúc riêng mới được mã hóa vào link.
+    // Lời chúc đã tự điền tên người nhận nên thường được đưa vào link. Chỉ khi
+    // lời chúc còn đúng nguyên bản "quý vị" thì không đưa vào link — thiệp sẽ
+    // tự điền tên người nhận vào câu "ban cho..." lúc mở.
     if (msg && msg !== DEFAULT_MESSAGE) payload.m = msg;
     var payloadB64 = b64urlEncode(JSON.stringify(payload));
     computeSig(payloadB64).then(function(sig){
@@ -90,5 +115,6 @@
     if (currentLink) window.open(currentLink, "_blank", "noopener");
   });
 
+  autoFillMessage();
   updatePreview();
   renderMessagePreview();
