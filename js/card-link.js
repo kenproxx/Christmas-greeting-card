@@ -81,3 +81,4 @@
   }
 /* ---------- Lời chúc mặc định (3 đoạn) ---------- */
   var DEFAULT_MESSAGE = "Trong đêm thánh Giáng Sinh, khi ánh sao Bêlem bừng sáng trên hang đá, Chúa Hài Đồng đã đến giữa chúng ta, mang theo bình an và hy vọng cho toàn thế giới.\n\nNguyện xin Chúa Hài Đồng, qua lời chuyển cầu của Đức Mẹ Maria và Thánh Cả Giuse, ban cho quý vị một mùa Giáng Sinh an lành, ấm áp bên gia đình, tràn đầy ơn thánh, sức khỏe và niềm vui.\n\nChúc mừng Giáng Sinh và Năm Mới bình an!";
+  var DEFAULT_SIGNATURE = "Maria Hòa";

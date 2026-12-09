@@ -58,7 +58,8 @@ dùng cá nhân) nên dùng hai font Google Fonts trên thay thế.
    trước đây không hỏng.
 4. Người nhận mở link sẽ thấy thiệp với lời chào riêng, ví dụ
    "Kính gửi Cha Giuse,", và câu "ban cho Cha Giuse một mùa Giáng Sinh an lành...".
-   Lời chúc và chữ ký "Maria Hòa" là chung cho mọi người.
+   Lời chúc là chung cho mọi người; chữ ký mặc định là Maria Hòa, đổi được ở ô
+   Chữ ký khi tạo thiệp.
 5. Bấm **Mở thử thiệp này** để xem trước thiệp trước khi gửi.
 
 Lưu ý về link mã hóa: vì thiệp chạy hoàn toàn tĩnh, không có server nên mã bí mật

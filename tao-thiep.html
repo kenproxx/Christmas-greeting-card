@@ -16,7 +16,7 @@
 <main class="wrap">
   <div class="card">
     <h1>🎄 Tạo thiệp Giáng Sinh</h1>
-    <p class="sub">Chọn danh xưng, nhập tên người nhận và viết lời chúc — link tạo ra được mã hóa<br>nên người khác không sửa được tên hay lời chúc trong link. Thiệp luôn ký tên <strong>Maria Hòa</strong>.</p>
+    <p class="sub">Chọn danh xưng, nhập tên người nhận và viết lời chúc — link tạo ra được mã hóa<br>nên người khác không sửa được tên hay lời chúc trong link. Mặc định ký tên <strong>Maria Hòa</strong>, bạn có thể đổi ở ô Chữ ký bên dưới.</p>
 
     <form id="createForm" novalidate>
       <label for="titleSelect">Danh xưng</label>
@@ -56,6 +56,9 @@ Chúc mừng Giáng Sinh và Năm Mới bình an!</textarea>
       <p class="note">Lời chúc tự điền tên người nhận vào câu "ban cho..." — mặc định là Cha Giuse, đổi danh xưng hay tên ở trên là ô này cập nhật theo. Bạn sửa tay trong ô này thì thiệp sẽ giữ nguyên lời bạn viết, không tự cập nhật nữa. Xuống dòng hai lần để tách đoạn mới.</p>
       <button class="btn btn-outline btn-small" id="resetMessageBtn" type="button" hidden>↺ Khôi phục lời chúc mặc định</button>
 
+      <label for="signatureInput">Chữ ký</label>
+      <input type="text" id="signatureInput" name="signature" value="Maria Hòa" autocomplete="off">
+
       <button class="btn btn-gold" type="submit">Tạo link thiệp</button>
     </form>
 
@@ -76,7 +79,7 @@ Chúc mừng Giáng Sinh và Năm Mới bình an!</textarea>
     <div class="greeting-preview">
       <h2>Lời chúc sẽ gửi kèm</h2>
       <div id="greetingPreviewBody"></div>
-      <p>Thân mến,<br><strong>Maria Hòa</strong></p>
+      <p>Thân mến,<br><strong id="previewSignature">Maria Hòa</strong></p>
     </div>
   </div>
 

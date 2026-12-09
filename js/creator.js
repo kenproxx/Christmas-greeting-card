@@ -16,6 +16,8 @@
   var fileNote = document.getElementById("fileNote");
   var messageInput = document.getElementById("messageInput");
   var resetMessageBtn = document.getElementById("resetMessageBtn");
+  var signatureInput = document.getElementById("signatureInput");
+  var previewSignature = document.getElementById("previewSignature");
   var greetingPreviewBody = document.getElementById("greetingPreviewBody");
   var currentLink = "";
   var messageEdited = false;
@@ -57,6 +59,10 @@
     resetMessageBtn.hidden = false;
     renderMessagePreview();
   });
+  function updateSignaturePreview(){
+    previewSignature.textContent = signatureInput.value.trim() || DEFAULT_SIGNATURE;
+  }
+  signatureInput.addEventListener("input", updateSignaturePreview);
   resetMessageBtn.addEventListener("click", function(){
     messageEdited = false;
     autoFillMessage();
@@ -80,6 +86,10 @@
     // lời chúc còn đúng nguyên bản "quý vị" thì không đưa vào link — thiệp sẽ
     // tự điền tên người nhận vào câu "ban cho..." lúc mở.
     if (msg && msg !== DEFAULT_MESSAGE) payload.m = msg;
+    // Chữ ký khác mặc định thì đưa vào link; để trống hoặc đúng "Maria Hòa"
+    // thì thiệp tự dùng chữ ký mặc định.
+    var sig = signatureInput.value.trim();
+    if (sig && sig !== DEFAULT_SIGNATURE) payload.s = sig;
     var payloadB64 = b64urlEncode(JSON.stringify(payload));
     computeSig(payloadB64).then(function(sig){
       var query = "/?c=" + payloadB64 + "." + sig;
@@ -117,4 +127,5 @@
 
   autoFillMessage();
   updatePreview();
+  updateSignaturePreview();
   renderMessagePreview();

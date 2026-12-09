@@ -8,20 +8,20 @@
       var parts = c.split(".");
       if (parts.length === 2) {
         return computeSig(parts[0]).then(function(sig){
-          if (sig !== parts[1]) return { title: "", to: "", message: "" }; // chữ ký sai: về thiệp chung
+          if (sig !== parts[1]) return { title: "", to: "", message: "", signature: "" }; // chữ ký sai: về thiệp chung
           try {
             var data = JSON.parse(b64urlDecode(parts[0]));
             if (data && typeof data === "object") {
-              return { title: String(data.t || ""), to: String(data.n || ""), message: String(data.m || "") };
+              return { title: String(data.t || ""), to: String(data.n || ""), message: String(data.m || ""), signature: String(data.s || "") };
             }
           } catch (e) { /* payload hỏng: về thiệp chung */ }
-          return { title: "", to: "", message: "" };
-        }).catch(function(){ return { title: "", to: "", message: "" }; });
+          return { title: "", to: "", message: "", signature: "" };
+        }).catch(function(){ return { title: "", to: "", message: "", signature: "" }; });
       }
-      return Promise.resolve({ title: "", to: "", message: "" });
+      return Promise.resolve({ title: "", to: "", message: "", signature: "" });
     }
     // Link cũ (?title=&to=) vẫn mở được.
-    return Promise.resolve({ title: params.get("title") || "", to: params.get("to") || params.get("name") || "", message: "" });
+    return Promise.resolve({ title: params.get("title") || "", to: params.get("to") || params.get("name") || "", message: "", signature: "" });
   }
   function applyCardData(data){
     var title = data.title, to = data.to;
@@ -31,6 +31,9 @@
     // "ban cho ..." dùng danh xưng + tên người nhận, không có tên thì giữ "quý vị".
     var blessEl = document.getElementById("blessTarget");
     if (blessEl) blessEl.textContent = displayNameOf(title, to) || "quý vị";
+    // Chữ ký riêng (nếu có trong link), không có thì mặc định Maria Hòa.
+    var sigEl = document.getElementById("signatureName");
+    if (sigEl) sigEl.textContent = (data.signature || "").trim() || DEFAULT_SIGNATURE;
     var coverTo = document.getElementById("coverTo");
     if (coverTo) {
       // Bìa chỉ ghi "Dành tặng: Cha Giuse" — không ghi "Kính gửi"/"Thân gửi".
