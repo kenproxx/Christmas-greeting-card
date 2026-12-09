@@ -21,10 +21,16 @@ dùng cá nhân) nên dùng hai font Google Fonts trên thay thế.
 
 ## Cấu trúc
 
-- `index.html` — trang xem thiệp. Đọc `?title=` (danh xưng) và `?to=` (tên người nhận).
-- `tao-thiep.html` — trang tạo thiệp (URL gọn `/tao-thiep`).
+- `index.html` — trang xem thiệp (chỉ markup). Đọc link mã hóa `?c=` (hoặc link cũ `?title=&to=`).
+- `tao-thiep.html` — trang tạo thiệp (chỉ markup, URL gọn `/tao-thiep`).
+- `css/card.css` — giao diện trang xem thiệp (ảnh bìa nhúng base64 trong file này).
+- `css/creator.css` — giao diện trang tạo thiệp.
+- `js/card-link.js` — code dùng chung: mã hóa/giải mã base64url, ký SHA-256, lời chào theo danh xưng, lời chúc mặc định.
+- `js/snow.js` — hiệu ứng tuyết rơi dùng chung cho cả hai trang.
+- `js/card.js` — logic riêng trang xem thiệp (mở/đóng thiệp, nhạc YouTube).
+- `js/creator.js` — logic riêng trang tạo thiệp (form, xem trước, sinh link).
 - `vercel.json` — cấu hình tĩnh cho Vercel (`cleanUrls`, rewrite `/tao-thiep`).
-- `assets/cover.jpg` — bản gốc ảnh bìa (chỉ lưu local, đã nhúng vào `index.html`).
+- `assets/cover.jpg` — bản gốc ảnh bìa (chỉ lưu local, đã nhúng vào `css/card.css`).
 
 ## Deploy lên Vercel
 
