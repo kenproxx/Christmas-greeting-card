@@ -5,9 +5,13 @@ Thánh Cả Giuse, thiên thần, Ba Vua). Mở thiệp như mở một cuốn s
 trang trái là ảnh Hang Đá, trang phải là lời chúc.
 
 Không cần build, không backend, không đăng nhập.
-Chỉ HTML/CSS/JS thuần, nhạc "Đêm Thánh Vô Cùng" tổng hợp bằng Web Audio API
-(tự phát khi mở thiệp, không cần bấm nút). Font chữ viết tay Great Vibes
-(hỗ trợ đầy đủ tiếng Việt) cho lời chào và chữ ký.
+Chỉ HTML/CSS/JS thuần. Nhạc nền là video YouTube
+"Silent Night | Piano cover | Linh Nhi" (https://www.youtube.com/watch?v=5DCfTSeDFF4),
+phát lặp lại, tự phát khi mở thiệp, không cần bấm nút.
+Font: Corinthia (chữ viết tay trang trọng, đã kiểm chứng đủ dấu tiếng Việt) cho
+lời chào và chữ ký, Playfair Display cho nội dung lời chúc. Font UTM A&S Christmas
+KT Regula không có bản web font miễn phí chính thức (chỉ có trong bộ UTM trả phí /
+dùng cá nhân) nên dùng hai font Google Fonts trên thay thế.
 
 - Ảnh bìa thiệp là ảnh do người gửi tải lên, đã nhúng trực tiếp vào `index.html`
   (base64) nên repo tự chứa, không phụ thuộc link ngoài.
@@ -57,8 +61,11 @@ python3 -m http.server 8000
 
 ## Ghi chú
 
-- Nhạc tự phát khi người nhận nhấn mở thiệp (không còn nút nhạc). Trình duyệt chặn
-  âm thanh trước khi người dùng chạm vào trang, nên nhạc bắt đầu ngay ở cú nhấn mở
-  thiệp — người nhận không cần bấm thêm gì.
+- Nhạc nền là video YouTube "Silent Night | Piano cover | Linh Nhi", tự phát khi
+  người nhận nhấn mở thiệp (không còn nút nhạc, không còn nhạc tổng hợp Web Audio).
+  Trình duyệt chặn âm thanh trước khi người dùng chạm vào trang, nên nhạc bắt đầu
+  ngay ở cú nhấn mở thiệp — người nhận không cần bấm thêm gì. Cần mạng để tải
+  YouTube; nếu YouTube bị chặn thì thiệp vẫn mở bình thường, chỉ không có nhạc.
+- Bìa thiệp chỉ ghi "Dành tặng: Cha Giuse" (danh xưng + tên, không có "Kính gửi").
 - Thiệp responsive: điện thoại dọc mở thành một cột cuộn được, điện thoại ngang/máy tính
   mở thành hai trang trái–phải.

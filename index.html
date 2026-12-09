@@ -7,7 +7,7 @@
 <meta name="description" content="Thiệp Giáng Sinh với cảnh Hang Đá: Chúa Hài Đồng, Đức Mẹ Maria, Thánh Cả Giuse và các thiên thần.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Corinthia&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <style>
   :root{
     --night-1:#070d24; --night-2:#12224d; --night-3:#1d2f5e;
@@ -73,7 +73,7 @@
   .page-left figcaption{
     position:absolute;left:0;right:0;bottom:0;
     margin:0;padding:10px 12px 12px;text-align:center;
-    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;
     font-size:15px;color:#ffe9a8;
     background:linear-gradient(180deg,transparent,rgba(5,10,30,.75));
   }
@@ -83,15 +83,15 @@
       var(--cream);
     padding:28px 32px 22px;
     overflow-y:auto;
-    font-family:Georgia,"Times New Roman",serif;
+    font-family:"Playfair Display",Georgia,"Times New Roman",serif;
   }
   .page-right h2{
     margin:0 0 14px;font-size:34px;line-height:1.3;font-weight:400;color:#7a101c;
-    font-family:"Great Vibes","Playfair Display",Georgia,"Times New Roman",serif;
+    font-family:"Corinthia","Playfair Display",Georgia,"Times New Roman",serif;
   }
   .page-right p{margin:0 0 14px;font-size:16.5px;line-height:1.75}
   .signature{margin-top:20px;font-size:17px;line-height:1.6}
-  .signature strong{font-size:32px;color:#7a101c;font-weight:400;font-family:"Great Vibes","Playfair Display",Georgia,"Times New Roman",serif}
+  .signature strong{font-size:32px;color:#7a101c;font-weight:400;font-family:"Corinthia","Playfair Display",Georgia,"Times New Roman",serif}
   .year-line{
     margin-top:18px;padding-top:12px;border-top:1px solid #d9c48a;
     font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
@@ -203,6 +203,9 @@
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<!-- Nhạc nền YouTube (ẩn, chỉ nghe tiếng) -->
+<div id="yt-player" style="position:fixed;width:2px;height:2px;right:0;bottom:0;opacity:.01;pointer-events:none" aria-hidden="true"></div>
+<script src="https://www.youtube.com/iframe_api" async></script>
 
 <main class="wrap">
   <div class="tilt-wrap" id="tiltWrap">
@@ -430,9 +433,15 @@
   }
   var coverTo = document.getElementById("coverTo");
   if (coverTo) {
-    coverTo.textContent = to.trim()
-      ? "Dành tặng: " + salutation.replace(/,$/, "")
-      : "Dành tặng quý vị";
+    // Bìa chỉ ghi "Dành tặng: Cha Giuse" — không ghi "Kính gửi"/"Thân gửi".
+    var tn = to.trim();
+    var displayName = "";
+    if (tn) {
+      var t3 = title.trim();
+      var lowN3 = tn.toLowerCase(), lowT3 = t3.toLowerCase();
+      displayName = (t3 && (lowN3 === lowT3 || lowN3.indexOf(lowT3 + " ") === 0)) ? tn : (t3 ? t3 + " " + tn : tn);
+    }
+    coverTo.textContent = displayName ? "Dành tặng: " + displayName : "Dành tặng quý vị";
   }
   /* ---------- Open / close ---------- */
   var book = document.getElementById("book");
@@ -446,7 +455,7 @@
   function openCard(){
     if (isOpen) return;
     isOpen = true;
-    startMusic(); // mở thiệp là lần chạm đầu tiên -> nhạc bắt đầu phát
+    tryPlayMusic(); // mở thiệp là lần chạm đầu tiên -> nhạc bắt đầu phát
     book.classList.add("open");
     cover.setAttribute("aria-label", "Thiệp đang mở");
     spread.setAttribute("aria-hidden", "false");
@@ -586,71 +595,31 @@
   makeFlakes(reduced ? 30 : 120);
   if (reduced) drawStatic(); else requestAnimationFrame(tick);
 
-  /* ---------- Music: "Đêm Thánh Vô Cùng" / Silent Night (public domain) ----------
-     Synthesised with Web Audio only — no audio file. Starts ONLY on tap. */
-  var BEAT = 0.55; // seconds per quarter-note beat
-  // [midi, beats] — E5=76, D5=74, C5=72, G4=67, A4=69, B4=71
-  var NOTES = [
-    [76,1.5],[74,0.5],[72,3],
-    [76,1.5],[74,0.5],[72,3],
-    [67,1.5],[69,0.5],[71,1],[72,1],[71,0.5],[69,0.5],
-    [67,1.5],[69,0.5],[71,1],[72,1],[71,0.5],[69,0.5],
-    [67,1.5],[69,0.5],[71,1],[72,1],[74,1.5],[72,0.5],[71,1],[69,1],
-    [67,1.5],[69,0.5],[71,1],[72,1],[71,0.5],[69,0.5],[67,3]
-  ];
-  function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-
-  var audioCtx = null, master = null, playing = false, loopTimer = null;
-
-  function ensureAudio(){
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      audioCtx = new AC();
-    }
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    if (!master) {
-      master = audioCtx.createGain();
-      master.gain.value = 0.15;
-      master.connect(audioCtx.destination);
-    }
-    return true;
+  /* ---------- Nhạc nền: YouTube "Silent Night | Piano cover | Linh Nhi" ----------
+     Video: https://www.youtube.com/watch?v=5DCfTSeDFF4 — phát lặp lại liên tục.
+     Trình duyệt vẫn chặn âm thanh trước lần chạm đầu tiên, nên nhạc sẽ bắt
+     đầu ngay khi người nhận nhấn mở thiệp — không cần bấm thêm nút nào. */
+  var ytPlayer = null;
+  function tryPlayMusic(){
+    if (!ytPlayer || typeof ytPlayer.playVideo !== "function") return;
+    try {
+      ytPlayer.unMute();
+      ytPlayer.setVolume(80);
+      ytPlayer.playVideo();
+    } catch (e) { /* YouTube chưa sẵn sàng, lần chạm sau sẽ thử lại */ }
   }
-  function playLoop(){
-    if (!playing || !audioCtx || !master) return;
-    var t = audioCtx.currentTime + 0.08;
-    var start = t;
-    NOTES.forEach(function(note){
-      var midi = note[0], beats = note[1], dur = beats * BEAT;
-      var osc = audioCtx.createOscillator();
-      var g = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = midiToFreq(midi);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(1, t + 0.06);
-      g.gain.setValueAtTime(1, t + Math.max(0.06, dur - 0.12));
-      g.gain.linearRampToValueAtTime(0, t + dur);
-      osc.connect(g); g.connect(master);
-      osc.start(t); osc.stop(t + dur + 0.05);
-      t += dur;
+  // YouTube IFrame API gọi hàm toàn cục này khi sẵn sàng.
+  window.onYouTubeIframeAPIReady = function(){
+    if (typeof YT === "undefined" || !YT.Player) return;
+    ytPlayer = new YT.Player("yt-player", {
+      videoId: "5DCfTSeDFF4",
+      playerVars: { autoplay: 1, loop: 1, playlist: "5DCfTSeDFF4", controls: 0,
+                    disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1, rel: 0 },
+      events: { onReady: function(){ tryPlayMusic(); } }
     });
-    var totalMs = (t - start) * 1000;
-    loopTimer = setTimeout(playLoop, totalMs);
-  }
-  // Tự phát nhạc, không cần nút bấm. Lưu ý: trình duyệt chặn âm thanh trước khi
-  // người dùng chạm vào trang, nên nhạc sẽ bắt đầu ngay ở lần chạm đầu tiên
-  // (chính là cú nhấn mở thiệp) — người nhận không cần bấm thêm nút nhạc nào.
-  function startMusic(){
-    // Nếu context đang bị trình duyệt tạm dừng, lần chạm sẽ mở khóa âm thanh.
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    if (playing) return;
-    if (!ensureAudio()) return;
-    playing = true;
-    playLoop();
-  }
-  startMusic(); // thử phát ngay khi tải trang (nếu trình duyệt cho phép)
-  window.addEventListener("pointerdown", startMusic, {once: true});
-  window.addEventListener("keydown", startMusic, {once: true});
+  };
+  window.addEventListener("pointerdown", tryPlayMusic);
+  window.addEventListener("keydown", tryPlayMusic);
 })();
 </script>
 </body>
