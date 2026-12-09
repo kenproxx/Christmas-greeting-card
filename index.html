@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thiệp Giáng Sinh — Maria Hòa</title>
+<meta name="description" content="Thiệp Giáng Sinh với cảnh Hang Đá: Chúa Hài Đồng, Đức Mẹ Maria, Thánh Cả Giuse và các thiên thần.">
+<style>
+  :root{
+    --night-1:#070d24; --night-2:#12224d; --night-3:#1d2f5e;
+    --gold:#d4af37; --gold-light:#f3d97a; --red:#8b1220; --red-2:#a41226;
+    --cream:#fff8e7; --cream-2:#f7ead0; --ink:#3a2a1a; --ink-soft:#6b563e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(900px 500px at 50% -10%, #2a3f7d 0%, transparent 60%),
+      linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, #0a1030 100%);
+    overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .wrap{
+    position:relative;z-index:1;
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px 12px 28px;
+  }
+  .top-note{
+    text-align:center;margin:0 0 14px;font-size:13px;letter-spacing:.22em;
+    text-transform:uppercase;color:#cdd8f5;opacity:.9;
+  }
+  .top-note strong{color:var(--gold-light);font-weight:600}
+  /* ---------- Tilt wrapper (separate from the cover animation) ---------- */
+  .tilt-wrap{
+    transform-style:preserve-3d;
+    transition:transform .18s ease-out;
+    will-change:transform;
+  }
+  /* ---------- Book ---------- */
+  .book{
+    position:relative;
+    width:min(420px,90vw);
+    aspect-ratio:3/4;
+    perspective:1500px;
+    transition:width .55s ease, aspect-ratio .55s ease, height .55s ease;
+  }
+  .book.open{
+    width:min(960px,94vw);
+    aspect-ratio:8/5;
+  }
+  .spread{
+    position:absolute;inset:0;
+    display:grid;grid-template-columns:1fr 1fr;
+    background:var(--cream);
+    border-radius:6px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(212,175,55,.35);
+    overflow:hidden;
+    color:var(--ink);
+  }
+  .page-left{
+    position:relative;background:#0f1c3f;min-height:0;
+    border-right:1px solid #d9c48a;
+  }
+  .page-left svg{display:block;width:100%;height:100%}
+  .page-left figcaption{
+    position:absolute;left:0;right:0;bottom:0;
+    margin:0;padding:10px 12px 12px;text-align:center;
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    font-size:15px;color:#ffe9a8;
+    background:linear-gradient(180deg,transparent,rgba(5,10,30,.75));
+  }
+  .page-right{
+    background:
+      linear-gradient(180deg, rgba(212,175,55,.10), transparent 120px),
+      var(--cream);
+    padding:28px 32px 22px;
+    overflow-y:auto;
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .page-right h2{
+    margin:0 0 14px;font-size:24px;line-height:1.3;font-weight:700;color:#7a101c;
+  }
+  .page-right p{margin:0 0 14px;font-size:16.5px;line-height:1.75}
+  .signature{margin-top:20px;font-size:17px;line-height:1.6}
+  .signature strong{font-size:19px;color:#7a101c}
+  .year-line{
+    margin-top:18px;padding-top:12px;border-top:1px solid #d9c48a;
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--ink-soft);
+    text-align:center;
+  }
+  /* ---------- Cover (front) ---------- */
+  .cover{
+    position:absolute;inset:0;z-index:3;
+    transform-origin:left center;
+    transform:rotateY(0deg);
+    transition:transform .9s ease;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    border-radius:6px;
+    background:
+      radial-gradient(420px 260px at 50% 18%, rgba(243,217,122,.28), transparent 65%),
+      linear-gradient(165deg, #a41226 0%, var(--red) 55%, #5e0a16 100%);
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(212,175,55,.45);
+    border:3px solid var(--gold);
+    outline:1px solid rgba(243,217,122,.55);
+    outline-offset:-10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:28px 22px;
+    cursor:pointer;
+  }
+  .book.open .cover{transform:rotateY(-180deg);pointer-events:none}
+  .cover .star{width:74px;height:74px;margin-bottom:6px;filter:drop-shadow(0 0 14px rgba(243,217,122,.9))}
+  .cover h1{
+    margin:6px 0 4px;font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(30px,7vw,42px);line-height:1.1;font-weight:700;color:#fff3c4;
+    text-shadow:0 2px 18px rgba(0,0,0,.45);
+  }
+  .cover .vn{
+    margin:0 0 10px;font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(17px,4.5vw,22px);letter-spacing:.14em;color:#ffe9a8;
+  }
+  .cover .to-line{
+    margin:0 0 18px;font-size:14.5px;line-height:1.5;color:#f7ead0;opacity:.95;
+    max-width:32ch;
+  }
+  .cover .hint{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#ffe9a8;opacity:.9}
+  .cover .trees{position:absolute;left:0;right:0;bottom:0;height:64px;pointer-events:none;opacity:.95}
+  .btn{
+    appearance:none;border:0;cursor:pointer;
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    font-size:16px;font-weight:600;
+    padding:12px 26px;border-radius:999px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-gold{
+    background:linear-gradient(180deg,#f3d97a,#d4af37);color:#4a1a05;
+    box-shadow:0 8px 22px rgba(0,0,0,.4);
+  }
+  .btn-gold:hover{filter:brightness(1.07)}
+  .cover .btn{margin-top:12px}
+  /* ---------- Controls under the card ---------- */
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    margin-top:20px;max-width:960px;
+  }
+  .btn-outline{
+    background:rgba(255,248,231,.08);color:var(--cream);
+    border:1px solid rgba(212,175,55,.65);
+  }
+  .btn-outline:hover{background:rgba(255,248,231,.16)}
+  .btn[hidden]{display:none}
+  .default-hint{margin-top:14px;font-size:14px;color:#cdd8f5;text-align:center;max-width:60ch;line-height:1.6}
+  .default-hint a{color:var(--gold-light)}
+  .creator-link{color:var(--gold-light)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- Portrait phone: single scrollable column ---------- */
+  @media (max-width:640px){
+    .wrap{justify-content:flex-start;padding-top:14px}
+    .book.open{
+      width:min(520px,94vw);
+      aspect-ratio:auto;
+      height:min(92vh, 92dvh);
+      max-height:92vh;
+    }
+    .book.open .spread{
+      display:block;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+    .book.open .page-left{height:300px;border-right:0;border-bottom:1px solid #d9c48a}
+    .book.open .page-left svg{height:100%}
+    .book.open .page-right{overflow-y:visible;padding:22px 20px}
+    .page-right h2{font-size:21px}
+    .page-right p{font-size:16px}
+    .controls{margin-top:14px}
+  }
+  /* ---------- Landscape phone: fit height, text scrolls inside ---------- */
+  @media (max-height:500px) and (orientation:landscape){
+    .wrap{padding:10px 8px 14px}
+    .top-note{margin-bottom:8px}
+    .book{width:min(340px,86vw)}
+    .book.open{
+      width:min(960px,96vw);
+      aspect-ratio:auto;
+      height:92vh;height:92dvh;
+      max-height:92vh;
+    }
+    .book.open .spread{grid-template-columns:1fr 1fr}
+    .book.open .page-right{padding:16px 20px}
+    .book.open .page-right p{font-size:14.5px;line-height:1.6;margin-bottom:10px}
+    .book.open .page-right h2{font-size:19px;margin-bottom:8px}
+    .controls{margin-top:10px}
+    .controls .btn{padding:9px 18px;font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cover,.book,.tilt-wrap{transition:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <p class="top-note">✦ &nbsp;Thiệp Giáng Sinh &nbsp;·&nbsp; <strong>Hang Đá Bêlem</strong> &nbsp;✦</p>
+
+  <div class="tilt-wrap" id="tiltWrap">
+    <div class="book" id="book" aria-live="polite">
+      <!-- Inside spread (under the cover) -->
+      <div class="spread" id="spread" aria-hidden="true">
+        <figure class="page-left" style="margin:0">
+          <!-- Hand-drawn inline SVG: Nativity scene (no external image) -->
+          <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" role="img"
+               aria-label="Cảnh Hang Đá Giáng Sinh: Chúa Hài Đồng trong máng cỏ, Đức Mẹ Maria, Thánh Cả Giuse, thiên thần và ngôi sao Bêlem">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0b1538"/><stop offset=".6" stop-color="#1b2a5e"/><stop offset="1" stop-color="#3a2a5e"/>
+              </linearGradient>
+              <radialGradient id="glow" cx=".5" cy=".62" r=".55">
+                <stop offset="0" stop-color="#ffd76a" stop-opacity=".85"/>
+                <stop offset=".55" stop-color="#ffb84d" stop-opacity=".28"/>
+                <stop offset="1" stop-color="#ffb84d" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7a4a22"/><stop offset="1" stop-color="#4a2a12"/>
+              </linearGradient>
+              <linearGradient id="maryRobe" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3b6fd4"/><stop offset="1" stop-color="#1d3f8f"/>
+              </linearGradient>
+              <linearGradient id="josephRobe" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8a6a3b"/><stop offset="1" stop-color="#5c4020"/>
+              </linearGradient>
+            </defs>
+
+            <rect width="400" height="520" fill="url(#sky)"/>
+            <!-- small stars -->
+            <g fill="#fff" opacity=".9">
+              <circle cx="28" cy="40" r="1.8"/><circle cx="70" cy="90" r="1.4"/><circle cx="120" cy="34" r="1.6"/>
+              <circle cx="250" cy="28" r="1.5"/><circle cx="310" cy="70" r="1.8"/><circle cx="368" cy="36" r="1.4"/>
+              <circle cx="350" cy="140" r="1.5"/><circle cx="40" cy="150" r="1.6"/><circle cx="92" cy="180" r="1.3"/>
+              <circle cx="300" cy="180" r="1.3"/><circle cx="372" cy="210" r="1.5"/><circle cx="18" cy="230" r="1.4"/>
+            </g>
+            <ellipse cx="200" cy="330" rx="180" ry="150" fill="url(#glow)"/>
+
+            <!-- Star of Bethlehem -->
+            <g>
+              <circle cx="200" cy="52" r="30" fill="#ffe27a" opacity=".28"/>
+              <circle cx="200" cy="52" r="16" fill="#ffe27a" opacity=".45"/>
+              <polygon points="200,18 208,44 234,44 213,59 221,84 200,69 179,84 187,59 166,44 192,44"
+                       fill="#ffd94d" stroke="#fff3b0" stroke-width="1.5"/>
+              <g stroke="#ffe27a" stroke-width="2" stroke-linecap="round" opacity=".9">
+                <line x1="200" y1="4" x2="200" y2="12"/><line x1="200" y1="92" x2="200" y2="100"/>
+                <line x1="152" y1="52" x2="160" y2="52"/><line x1="240" y1="52" x2="248" y2="52"/>
+              </g>
+            </g>
+
+            <!-- Angel (top right) -->
+            <g>
+              <path d="M318 96 Q344 66 362 92 Q342 96 330 108 Z" fill="#fff" opacity=".92"/>
+              <path d="M318 96 Q296 70 282 94 Q302 98 312 110 Z" fill="#eef2ff" opacity=".9"/>
+              <circle cx="322" cy="104" r="10" fill="#f6c89f"/>
+              <circle cx="322" cy="104" r="15" fill="none" stroke="#ffd94d" stroke-width="2.5"/>
+              <path d="M312 116 Q322 108 332 116 L338 152 Q322 160 306 152 Z" fill="#fff"/>
+              <path d="M312 122 Q306 138 312 150 M332 122 Q338 138 332 150" stroke="#c9d4f5" stroke-width="1.5" fill="none"/>
+            </g>
+            <!-- Angel (top left, small) -->
+            <g opacity=".95">
+              <path d="M62 108 Q80 84 96 104 Q80 108 72 118 Z" fill="#fff"/>
+              <path d="M62 108 Q46 88 34 106 Q48 110 56 120 Z" fill="#eef2ff"/>
+              <circle cx="64" cy="116" r="8" fill="#f6c89f"/>
+              <circle cx="64" cy="116" r="12" fill="none" stroke="#ffd94d" stroke-width="2"/>
+              <path d="M56 126 Q64 120 72 126 L76 152 Q64 158 52 152 Z" fill="#fff"/>
+            </g>
+
+            <!-- Stable -->
+            <g>
+              <polygon points="52,208 348,208 200,118" fill="url(#roof)"/>
+              <polygon points="52,208 348,208 200,118" fill="none" stroke="#2e1a08" stroke-width="2"/>
+              <line x1="120" y1="162" x2="280" y2="162" stroke="#2e1a08" stroke-width="2" opacity=".6"/>
+              <rect x="66" y="208" width="14" height="150" fill="#5c3a1a"/>
+              <rect x="320" y="208" width="14" height="150" fill="#5c3a1a"/>
+              <rect x="60" y="196" width="280" height="14" fill="#6b4423"/>
+              <!-- back wall glow -->
+              <rect x="92" y="210" width="216" height="150" fill="#f7c95c" opacity=".28"/>
+            </g>
+
+            <!-- Mary (left, blue) -->
+            <g>
+              <circle cx="126" cy="238" r="17" fill="none" stroke="#ffd94d" stroke-width="2.5"/>
+              <path d="M108 250 Q126 226 144 250 Q146 268 138 276 L114 276 Q106 268 108 250Z" fill="#dfe8ff"/>
+              <circle cx="126" cy="256" r="13" fill="#f6c89f"/>
+              <path d="M104 278 Q100 340 96 396 L156 396 Q152 340 148 278 Q126 268 104 278Z" fill="url(#maryRobe)"/>
+              <path d="M104 278 Q126 292 148 278 L152 300 Q126 312 100 300Z" fill="#2a55a8"/>
+              <path d="M118 330 Q126 352 134 330" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <circle cx="122" cy="330" r="4" fill="#f6c89f"/><circle cx="130" cy="330" r="4" fill="#f6c89f"/>
+            </g>
+
+            <!-- Joseph (right, brown, with staff) -->
+            <g>
+              <circle cx="274" cy="236" r="17" fill="none" stroke="#ffd94d" stroke-width="2.5"/>
+              <circle cx="274" cy="254" r="13" fill="#eec39a"/>
+              <path d="M262 264 Q274 258 286 264 L284 278 Q274 284 264 278Z" fill="#e8e0d0"/>
+              <path d="M252 278 Q248 342 244 396 L304 396 Q300 342 296 278 Q274 268 252 278Z" fill="url(#josephRobe)"/>
+              <line x1="306" y1="230" x2="306" y2="400" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="306" cy="226" r="6" fill="#d4af37"/>
+              <path d="M258 320 Q274 330 290 320" stroke="#3a2a12" stroke-width="2" fill="none"/>
+            </g>
+
+            <!-- Manger with Baby Jesus -->
+            <g>
+              <ellipse cx="200" cy="398" rx="72" ry="14" fill="#2e1a08" opacity=".5"/>
+              <!-- straw -->
+              <g stroke="#e8c25a" stroke-width="2" stroke-linecap="round">
+                <line x1="158" y1="372" x2="172" y2="362"/><line x1="176" y1="374" x2="188" y2="362"/>
+                <line x1="212" y1="374" x2="224" y2="362"/><line x1="230" y1="372" x2="242" y2="362"/>
+              </g>
+              <path d="M152 372 L248 372 L238 404 L162 404Z" fill="#7a4a22" stroke="#3a2208" stroke-width="2"/>
+              <line x1="150" y1="386" x2="250" y2="386" stroke="#3a2208" stroke-width="2"/>
+              <line x1="162" y1="404" x2="156" y2="418" stroke="#3a2208" stroke-width="4" stroke-linecap="round"/>
+              <line x1="238" y1="404" x2="244" y2="418" stroke="#3a2208" stroke-width="4" stroke-linecap="round"/>
+              <!-- baby: white swaddle -->
+              <ellipse cx="200" cy="368" rx="34" ry="13" fill="#fffdf4" stroke="#d9c48a" stroke-width="1.5"/>
+              <circle cx="200" cy="356" r="11" fill="#f9cfa8"/>
+              <circle cx="200" cy="356" r="16" fill="none" stroke="#ffd94d" stroke-width="2.5"/>
+              <path d="M188 366 Q200 372 212 366" stroke="#c9a86a" stroke-width="1.5" fill="none"/>
+              <circle cx="196" cy="355" r="1.3" fill="#333"/><circle cx="204" cy="355" r="1.3" fill="#333"/>
+              <path d="M197 360 Q200 362 203 360" stroke="#a35a3a" stroke-width="1.2" fill="none"/>
+            </g>
+
+            <!-- Sheep (left) -->
+            <g>
+              <ellipse cx="66" cy="452" rx="34" ry="20" fill="#f2ede2"/>
+              <circle cx="66" cy="438" r="13" fill="#f2ede2"/>
+              <circle cx="94" cy="442" r="9" fill="#3a2a1a"/>
+              <circle cx="97" cy="440" r="1.6" fill="#fff"/>
+              <g stroke="#3a2a1a" stroke-width="3" stroke-linecap="round">
+                <line x1="44" y1="466" x2="44" y2="480"/><line x1="58" y1="468" x2="58" y2="480"/>
+                <line x1="76" y1="468" x2="76" y2="480"/><line x1="88" y1="466" x2="88" y2="480"/>
+              </g>
+            </g>
+            <!-- Ox (right) -->
+            <g>
+              <ellipse cx="334" cy="452" rx="36" ry="21" fill="#6b4423"/>
+              <circle cx="362" cy="444" r="11" fill="#5c3a1a"/>
+              <path d="M354 434 Q350 426 344 430 M370 434 Q374 426 380 430" stroke="#e8d9b0" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="365" cy="442" r="1.6" fill="#fff"/>
+              <g stroke="#3a2208" stroke-width="3" stroke-linecap="round">
+                <line x1="312" y1="466" x2="312" y2="480"/><line x1="328" y1="468" x2="328" y2="480"/>
+                <line x1="346" y1="468" x2="346" y2="480"/><line x1="358" y1="466" x2="358" y2="480"/>
+              </g>
+            </g>
+            <rect x="0" y="478" width="400" height="42" fill="#2a1f10"/>
+            <g stroke="#c9a86a" stroke-width="1.5" opacity=".7">
+              <line x1="20" y1="492" x2="60" y2="488"/><line x1="90" y1="496" x2="140" y2="490"/>
+              <line x1="180" y1="494" x2="230" y2="490"/><line x1="270" y1="496" x2="320" y2="490"/>
+              <line x1="340" y1="494" x2="385" y2="490"/>
+            </g>
+          </svg>
+          <figcaption>Hang Đá Bêlem — Chúa Hài Đồng, Đức Mẹ Maria &amp; Thánh Cả Giuse</figcaption>
+        </figure>
+
+        <div class="page-right" id="pageRight">
+          <h2 id="salutation">Kính gửi Quý vị,</h2>
+          <p>Trong đêm thánh Giáng Sinh, khi ánh sao Bêlem bừng sáng trên hang đá, Chúa Hài Đồng đã đến giữa chúng ta, mang theo bình an và hy vọng cho toàn thế giới.</p>
+          <p>Nguyện xin Chúa Hài Đồng, qua lời chuyển cầu của Đức Mẹ Maria và Thánh Cả Giuse, ban cho quý vị một mùa Giáng Sinh an lành, ấm áp bên gia đình, tràn đầy ơn thánh, sức khỏe và niềm vui.</p>
+          <p>Chúc mừng Giáng Sinh và Năm Mới bình an!</p>
+          <p class="signature">Thân mến,<br><strong>Maria Hòa</strong></p>
+          <p class="year-line">Giáng Sinh 2026</p>
+        </div>
+      </div>
+
+      <!-- Cover (front, on top when closed) -->
+      <div class="cover" id="cover" role="button" tabindex="0" aria-label="Thiệp Giáng Sinh đang đóng — nhấn để mở thiệp">
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="50,4 61,38 96,38 68,59 78,94 50,73 22,94 32,59 4,38 39,38"
+                   fill="#ffd94d" stroke="#fff3b0" stroke-width="2"/>
+        </svg>
+        <h1>Merry<br>Christmas</h1>
+        <p class="vn">GIÁNG SINH AN LÀNH</p>
+        <p class="to-line" id="coverTo">Dành tặng quý vị</p>
+        <p class="hint">Nhấn để mở thiệp</p>
+        <button class="btn btn-gold" id="openBtn" type="button">Mở thiệp</button>
+        <svg class="trees" viewBox="0 0 420 64" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="#0d3b22">
+            <polygon points="20,64 52,10 84,64"/><polygon points="70,64 108,4 146,64"/>
+            <polygon points="150,64 190,16 230,64"/><polygon points="230,64 268,6 306,64"/>
+            <polygon points="300,64 340,14 380,64"/><polygon points="360,64 392,20 420,64"/>
+          </g>
+          <g fill="#d4af37"><circle cx="52" cy="34" r="3"/><circle cx="108" cy="30" r="3"/><circle cx="190" cy="38" r="3"/><circle cx="268" cy="32" r="3"/><circle cx="340" cy="36" r="3"/></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-outline" id="closeBtn" type="button" hidden>Đóng thiệp</button>
+    <button class="btn btn-outline" id="musicBtn" type="button" aria-pressed="false">♪ Nhạc Giáng Sinh</button>
+    <a class="btn btn-outline creator-link" href="tao-thiep.html" style="text-decoration:none;display:inline-block">Tạo thiệp riêng →</a>
+  </div>
+
+  <p class="default-hint" id="defaultHint" hidden>
+    Đây là thiệp mẫu. <a href="tao-thiep.html">Tạo thiệp riêng cho người thân →</a>
+    chỉ cần nhập danh xưng và tên, rồi gửi link cho người nhận.
+  </p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Salutation ---------- */
+  var KINH = ["Đức Cha","Cha","Thầy","Sơ","Ông","Bà","Cô","Chú","Bác","Dì"];
+  var THAN = ["Anh","Chị","Em","Bạn","Con"];
+  function inList(list, v){ return list.indexOf(v) !== -1; }
+
+  function buildSalutation(title, name){
+    var t = (title || "").trim();
+    var n = (name || "").trim();
+    if (!n) return "Kính gửi Quý vị,";
+    var prefix = "Kính gửi";
+    if (inList(THAN, t)) prefix = "Thân gửi";
+    else if (inList(KINH, t)) prefix = "Kính gửi";
+    else if (t) prefix = "Kính gửi";
+    // Do not duplicate the title if the name already starts with it.
+    if (t) {
+      var lowN = n.toLowerCase(), lowT = t.toLowerCase();
+      if (lowN === lowT || lowN.indexOf(lowT + " ") === 0) return prefix + " " + n + ",";
+    }
+    return prefix + " " + (t ? t + " " : "") + n + ",";
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var title = params.get("title") || "";
+  var to = params.get("to") || params.get("name") || "";
+  var salutation = buildSalutation(title, to);
+
+  var salEl = document.getElementById("salutation");
+  if (salEl) salEl.textContent = salutation;
+  var coverTo = document.getElementById("coverTo");
+  if (coverTo) {
+    coverTo.textContent = to.trim()
+      ? "Dành tặng: " + salutation.replace(/,$/, "")
+      : "Dành tặng quý vị";
+  }
+  if (!to.trim()) {
+    var hint = document.getElementById("defaultHint");
+    if (hint) hint.hidden = false;
+  }
+
+  /* ---------- Open / close ---------- */
+  var book = document.getElementById("book");
+  var cover = document.getElementById("cover");
+  var spread = document.getElementById("spread");
+  var openBtn = document.getElementById("openBtn");
+  var closeBtn = document.getElementById("closeBtn");
+  var tiltWrap = document.getElementById("tiltWrap");
+  var isOpen = false;
+
+  function openCard(){
+    if (isOpen) return;
+    isOpen = true;
+    book.classList.add("open");
+    cover.setAttribute("aria-label", "Thiệp đang mở");
+    spread.setAttribute("aria-hidden", "false");
+    closeBtn.hidden = false;
+    // Keep the opened spread in view on small screens.
+    setTimeout(function(){ book.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 350);
+  }
+  function closeCard(){
+    if (!isOpen) return;
+    isOpen = false;
+    book.classList.remove("open");
+    cover.setAttribute("aria-label", "Thiệp Giáng Sinh đang đóng — nhấn để mở thiệp");
+    spread.setAttribute("aria-hidden", "true");
+    closeBtn.hidden = true;
+    tiltWrap.style.transform = "";
+  }
+  cover.addEventListener("click", function(e){
+    if (!isOpen) openCard();
+  });
+  cover.addEventListener("keydown", function(e){
+    if ((e.key === "Enter" || e.key === " ") && !isOpen) { e.preventDefault(); openCard(); }
+  });
+  openBtn.addEventListener("click", function(e){ e.stopPropagation(); openCard(); });
+  closeBtn.addEventListener("click", closeCard);
+
+  /* ---------- Subtle 3D tilt (fine pointers only; touch keeps scrolling) ---------- */
+  var finePointer = window.matchMedia && window.matchMedia("(pointer:fine)").matches;
+  var dragging = false;
+  function applyTilt(clientX, clientY){
+    if (!isOpen || !finePointer) return;
+    var r = tiltWrap.getBoundingClientRect();
+    var x = (clientX - r.left) / Math.max(1, r.width) - 0.5;
+    var y = (clientY - r.top) / Math.max(1, r.height) - 0.5;
+    tiltWrap.style.transform = "rotateY(" + (x * 8).toFixed(2) + "deg) rotateX(" + (-y * 6).toFixed(2) + "deg)";
+  }
+  if (finePointer) {
+    var stage = document.querySelector(".wrap");
+    stage.addEventListener("mousemove", function(e){ if (!dragging) applyTilt(e.clientX, e.clientY); });
+    tiltWrap.addEventListener("pointerdown", function(e){ dragging = true; applyTilt(e.clientX, e.clientY); });
+    window.addEventListener("pointermove", function(e){ if (dragging) applyTilt(e.clientX, e.clientY); });
+    window.addEventListener("pointerup", function(){ dragging = false; });
+    tiltWrap.addEventListener("mouseleave", function(){ if (isOpen) tiltWrap.style.transform = ""; });
+  }
+
+  /* ---------- Snow (varied flakes, like source 1: . o * /) ---------- */
+  var canvas = document.getElementById("snow");
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var flakes = [];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function makeFlakes(n){
+    flakes = [];
+    for (var i = 0; i < n; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1 + Math.random() * 3.2,
+        speed: 0.3 + Math.random() * 1.1,
+        drift: Math.random() * Math.PI * 2,
+        driftSpeed: 0.004 + Math.random() * 0.012,
+        shape: Math.floor(Math.random() * 4), // 0 dot, 1 circle, 2 star, 3 slash
+        alpha: 0.35 + Math.random() * 0.6
+      });
+    }
+  }
+  function drawFlake(f){
+    ctx.globalAlpha = f.alpha;
+    ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff";
+    if (f.shape === 0) {
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.6, 0, Math.PI * 2); ctx.fill();
+    } else if (f.shape === 1) {
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.stroke();
+    } else if (f.shape === 2) {
+      ctx.lineWidth = 1.2;
+      var s = f.r + 1.5;
+      ctx.beginPath();
+      ctx.moveTo(f.x - s, f.y); ctx.lineTo(f.x + s, f.y);
+      ctx.moveTo(f.x, f.y - s); ctx.lineTo(f.x, f.y + s);
+      ctx.moveTo(f.x - s * 0.7, f.y - s * 0.7); ctx.lineTo(f.x + s * 0.7, f.y + s * 0.7);
+      ctx.moveTo(f.x - s * 0.7, f.y + s * 0.7); ctx.lineTo(f.x + s * 0.7, f.y - s * 0.7);
+      ctx.stroke();
+    } else {
+      ctx.lineWidth = 1.4;
+      var s2 = f.r + 1.5;
+      ctx.beginPath(); ctx.moveTo(f.x - s2, f.y + s2); ctx.lineTo(f.x + s2, f.y - s2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawStatic(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    flakes.forEach(drawFlake);
+  }
+  function tick(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.drift += f.driftSpeed;
+      f.y += f.speed;
+      f.x += Math.sin(f.drift) * 0.4;
+      if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
+      if (f.x > canvas.width + 6) f.x = -6;
+      if (f.x < -6) f.x = canvas.width + 6;
+      drawFlake(f);
+    }
+    requestAnimationFrame(tick);
+  }
+  resize();
+  window.addEventListener("resize", function(){ resize(); makeFlakes(reduced ? 30 : 120); if (reduced) drawStatic(); });
+  makeFlakes(reduced ? 30 : 120);
+  if (reduced) drawStatic(); else requestAnimationFrame(tick);
+
+  /* ---------- Music: "Đêm Thánh Vô Cùng" / Silent Night (public domain) ----------
+     Synthesised with Web Audio only — no audio file. Starts ONLY on tap. */
+  var BEAT = 0.55; // seconds per quarter-note beat
+  // [midi, beats] — E5=76, D5=74, C5=72, G4=67, A4=69, B4=71
+  var NOTES = [
+    [76,1.5],[74,0.5],[72,3],
+    [76,1.5],[74,0.5],[72,3],
+    [67,1.5],[69,0.5],[71,1],[72,1],[71,0.5],[69,0.5],
+    [67,1.5],[69,0.5],[71,1],[72,1],[71,0.5],[69,0.5],
+    [67,1.5],[69,0.5],[71,1],[72,1],[74,1.5],[72,0.5],[71,1],[69,1],
+    [67,1.5],[69,0.5],[71,1],[72,1],[71,0.5],[69,0.5],[67,3]
+  ];
+  function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+  var audioCtx = null, master = null, playing = false, loopTimer = null;
+  var musicBtn = document.getElementById("musicBtn");
+
+  function ensureAudio(){
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!master) {
+      master = audioCtx.createGain();
+      master.gain.value = 0.15;
+      master.connect(audioCtx.destination);
+    }
+    return true;
+  }
+  function playLoop(){
+    if (!playing || !audioCtx || !master) return;
+    var t = audioCtx.currentTime + 0.08;
+    var start = t;
+    NOTES.forEach(function(note){
+      var midi = note[0], beats = note[1], dur = beats * BEAT;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = midiToFreq(midi);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(1, t + 0.06);
+      g.gain.setValueAtTime(1, t + Math.max(0.06, dur - 0.12));
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + dur + 0.05);
+      t += dur;
+    });
+    var totalMs = (t - start) * 1000;
+    loopTimer = setTimeout(playLoop, totalMs);
+  }
+  function updateMusicBtn(){
+    musicBtn.textContent = playing ? "⏸ Tạm dừng nhạc" : "♪ Nhạc Giáng Sinh";
+    musicBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+  musicBtn.addEventListener("click", function(){
+    if (playing) {
+      playing = false;
+      if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
+      if (master) { try { master.disconnect(); } catch (e) {} master = null; }
+      updateMusicBtn();
+      return;
+    }
+    if (!ensureAudio()) { musicBtn.textContent = "Trình duyệt không hỗ trợ nhạc"; return; }
+    playing = true;
+    updateMusicBtn();
+    playLoop();
+  });
+})();
+</script>
+</body>
+</html>

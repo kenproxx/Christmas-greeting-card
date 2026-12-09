@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tạo thiệp Giáng Sinh — Maria Hòa</title>
+<meta name="description" content="Tạo thiệp Giáng Sinh riêng cho từng người: chọn danh xưng, nhập tên, copy link để gửi.">
+<style>
+  :root{
+    --night-1:#070d24; --night-2:#12224d;
+    --gold:#d4af37; --gold-light:#f3d97a; --red:#8b1220;
+    --cream:#fff8e7; --ink:#3a2a1a; --ink-soft:#6b563e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(900px 500px at 50% -10%, #2a3f7d 0%, transparent 60%),
+      linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, #0a1030 100%);
+    overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 14px 40px}
+  .card{
+    width:min(620px,94vw);
+    background:var(--cream);color:var(--ink);
+    border-radius:12px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(212,175,55,.4);
+    padding:28px 28px 24px;
+  }
+  h1{
+    margin:0 0 6px;font-family:Georgia,"Times New Roman",serif;
+    font-size:28px;line-height:1.25;color:#7a101c;text-align:center;
+  }
+  .sub{margin:0 0 22px;text-align:center;color:var(--ink-soft);font-size:15px;line-height:1.6}
+  label{display:block;font-weight:600;font-size:14.5px;margin:16px 0 6px}
+  select, input[type="text"]{
+    width:100%;padding:12px 14px;font-size:16px;
+    font-family:inherit;color:var(--ink);
+    border:1.5px solid #cbb27a;border-radius:8px;background:#fffdf6;
+  }
+  select:focus, input[type="text"]:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .preview{
+    margin-top:18px;padding:14px 16px;border:1px dashed #cbb27a;border-radius:8px;
+    background:#fffdf6;font-family:Georgia,"Times New Roman",serif;font-size:18px;color:#7a101c;
+  }
+  .preview small{display:block;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .error{color:#a41226;font-size:14px;margin:8px 0 0;min-height:20px}
+  .btn{
+    appearance:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:16px;font-weight:600;
+    padding:13px 24px;border-radius:999px;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-gold{background:linear-gradient(180deg,#f3d97a,#d4af37);color:#4a1a05;width:100%;margin-top:18px}
+  .btn-gold:hover{filter:brightness(1.07)}
+  .btn-outline{background:#fffdf6;color:#7a101c;border:1.5px solid #cbb27a}
+  .btn-outline:hover{background:#f7ead0}
+  .result{margin-top:22px;border-top:1px solid #d9c48a;padding-top:18px}
+  .result[hidden]{display:none}
+  .result label{margin-top:0}
+  .link-row{display:flex;gap:8px}
+  .link-row input{flex:1;min-width:0}
+  .link-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .link-actions .btn{flex:1;min-width:140px;padding:11px 16px}
+  .copied{color:#1d6b2f;font-size:14.5px;margin:10px 0 0;min-height:20px}
+  .note{font-size:13.5px;line-height:1.6;color:var(--ink-soft);margin:10px 0 0}
+  .greeting-preview{
+    margin-top:22px;border-top:1px solid #d9c48a;padding-top:18px;
+    font-family:Georgia,"Times New Roman",serif;font-size:15.5px;line-height:1.7;
+  }
+  .greeting-preview h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+  .greeting-preview p{margin:0 0 10px}
+  .back{margin-top:18px;text-align:center}
+  .back a{color:var(--gold-light);font-size:14.5px}
+  @media (max-width:640px){
+    .wrap{padding-top:16px}
+    .card{padding:22px 18px}
+    h1{font-size:24px}
+    .link-row{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <div class="card">
+    <h1>🎄 Tạo thiệp Giáng Sinh</h1>
+    <p class="sub">Chọn danh xưng và nhập tên người nhận — thiệp sẽ mang lời chúc chung,<br>ký tên <strong>Maria Hòa</strong>.</p>
+
+    <form id="createForm" novalidate>
+      <label for="titleSelect">Danh xưng</label>
+      <select id="titleSelect" name="title">
+        <option>Đức Cha</option>
+        <option selected>Cha</option>
+        <option>Thầy</option>
+        <option>Sơ</option>
+        <option>Ông</option>
+        <option>Bà</option>
+        <option>Cô</option>
+        <option>Chú</option>
+        <option>Bác</option>
+        <option>Dì</option>
+        <option>Anh</option>
+        <option>Chị</option>
+        <option>Em</option>
+        <option>Bạn</option>
+        <option>Con</option>
+      </select>
+
+      <label for="nameInput">Tên người nhận</label>
+      <input type="text" id="nameInput" name="to" placeholder="Giuse" autocomplete="off" required>
+      <p class="error" id="nameError" role="alert"></p>
+
+      <div class="preview" aria-live="polite">
+        <small>Lời chào sẽ hiện trên thiệp</small>
+        <span id="previewSalutation">Kính gửi Cha Giuse,</span>
+      </div>
+
+      <button class="btn btn-gold" type="submit">Tạo link thiệp</button>
+    </form>
+
+    <div class="result" id="result" hidden>
+      <label for="linkInput">Link thiệp của bạn</label>
+      <div class="link-row">
+        <input type="text" id="linkInput" readonly>
+      </div>
+      <div class="link-actions">
+        <button class="btn btn-outline" id="copyBtn" type="button">Sao chép link</button>
+        <button class="btn btn-outline" id="openBtn" type="button">Mở thử thiệp này</button>
+      </div>
+      <p class="copied" id="copiedNote" aria-live="polite"></p>
+      <p class="note" id="fileNote" hidden>Bạn đang xem bằng file trực tiếp nên link hiện dạng tương đối. Sau khi deploy lên Vercel, link đầy đủ (có tên miền) sẽ hiện ở đây.</p>
+    </div>
+
+    <div class="greeting-preview">
+      <h2>Lời chúc sẽ gửi kèm</h2>
+      <p>Trong đêm thánh Giáng Sinh, khi ánh sao Bêlem bừng sáng trên hang đá, Chúa Hài Đồng đã đến giữa chúng ta, mang theo bình an và hy vọng cho toàn thế giới.</p>
+      <p>Nguyện xin Chúa Hài Đồng, qua lời chuyển cầu của Đức Mẹ Maria và Thánh Cả Giuse, ban cho quý vị một mùa Giáng Sinh an lành, ấm áp bên gia đình, tràn đầy ơn thánh, sức khỏe và niềm vui.</p>
+      <p>Chúc mừng Giáng Sinh và Năm Mới bình an!</p>
+      <p>Thân mến,<br><strong>Maria Hòa</strong></p>
+    </div>
+  </div>
+
+  <p class="back"><a href="index.html">← Xem thiệp mẫu</a></p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var KINH = ["Đức Cha","Cha","Thầy","Sơ","Ông","Bà","Cô","Chú","Bác","Dì"];
+  var THAN = ["Anh","Chị","Em","Bạn","Con"];
+
+  var titleSelect = document.getElementById("titleSelect");
+  var nameInput = document.getElementById("nameInput");
+  var preview = document.getElementById("previewSalutation");
+  var errorEl = document.getElementById("nameError");
+  var form = document.getElementById("createForm");
+  var result = document.getElementById("result");
+  var linkInput = document.getElementById("linkInput");
+  var copyBtn = document.getElementById("copyBtn");
+  var openBtn = document.getElementById("openBtn");
+  var copiedNote = document.getElementById("copiedNote");
+  var fileNote = document.getElementById("fileNote");
+  var currentLink = "";
+
+  function buildSalutation(title, name){
+    var t = (title || "").trim();
+    var n = (name || "").trim();
+    if (!n) return "Kính gửi Quý vị,";
+    var prefix = KINH.indexOf(t) !== -1 ? "Kính gửi" : (THAN.indexOf(t) !== -1 ? "Thân gửi" : "Kính gửi");
+    if (t) {
+      var lowN = n.toLowerCase(), lowT = t.toLowerCase();
+      if (lowN === lowT || lowN.indexOf(lowT + " ") === 0) return prefix + " " + n + ",";
+    }
+    return prefix + " " + (t ? t + " " : "") + n + ",";
+  }
+
+  function updatePreview(){
+    var name = nameInput.value.trim();
+    preview.textContent = name ? buildSalutation(titleSelect.value, name) : buildSalutation(titleSelect.value, "Giuse");
+    if (name) errorEl.textContent = "";
+  }
+  titleSelect.addEventListener("change", updatePreview);
+  nameInput.addEventListener("input", updatePreview);
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var title = titleSelect.value;
+    var name = nameInput.value.trim();
+    if (!name) {
+      errorEl.textContent = "Vui lòng nhập tên người nhận.";
+      nameInput.focus();
+      return;
+    }
+    errorEl.textContent = "";
+    var query = "/?title=" + encodeURIComponent(title) + "&to=" + encodeURIComponent(name);
+    var isFile = window.location.protocol === "file:" || !window.location.origin || window.location.origin === "null";
+    currentLink = isFile ? query : window.location.origin + query;
+    linkInput.value = currentLink;
+    fileNote.hidden = !isFile;
+    copiedNote.textContent = "";
+    result.hidden = false;
+    result.scrollIntoView({block:"nearest", behavior:"smooth"});
+    linkInput.focus();
+    linkInput.select();
+  });
+
+  copyBtn.addEventListener("click", function(){
+    function done(){
+      copiedNote.textContent = "Đã sao chép link! Bạn có thể dán và gửi cho người nhận.";
+    }
+    function fallback(){
+      linkInput.focus(); linkInput.select();
+      try { document.execCommand("copy"); done(); }
+      catch (err) { copiedNote.textContent = "Không copy tự động được — vui lòng bôi đen link rồi nhấn Ctrl+C."; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(currentLink).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  openBtn.addEventListener("click", function(){
+    if (currentLink) window.open(currentLink, "_blank", "noopener");
+  });
+
+  /* ---------- Snow (same light effect as the card page) ---------- */
+  var canvas = document.getElementById("snow");
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var flakes = [];
+  function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  function makeFlakes(n){
+    flakes = [];
+    for (var i = 0; i < n; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1 + Math.random() * 3, speed: 0.3 + Math.random() * 1,
+        drift: Math.random() * Math.PI * 2, driftSpeed: 0.004 + Math.random() * 0.012,
+        shape: Math.floor(Math.random() * 4), alpha: 0.35 + Math.random() * 0.6
+      });
+    }
+  }
+  function drawFlake(f){
+    ctx.globalAlpha = f.alpha; ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff";
+    if (f.shape === 0) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.6, 0, Math.PI * 2); ctx.fill(); }
+    else if (f.shape === 1) { ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.stroke(); }
+    else if (f.shape === 2) {
+      ctx.lineWidth = 1.2; var s = f.r + 1.5;
+      ctx.beginPath();
+      ctx.moveTo(f.x - s, f.y); ctx.lineTo(f.x + s, f.y);
+      ctx.moveTo(f.x, f.y - s); ctx.lineTo(f.x, f.y + s);
+      ctx.moveTo(f.x - s * 0.7, f.y - s * 0.7); ctx.lineTo(f.x + s * 0.7, f.y + s * 0.7);
+      ctx.moveTo(f.x - s * 0.7, f.y + s * 0.7); ctx.lineTo(f.x + s * 0.7, f.y - s * 0.7);
+      ctx.stroke();
+    } else {
+      ctx.lineWidth = 1.4; var s2 = f.r + 1.5;
+      ctx.beginPath(); ctx.moveTo(f.x - s2, f.y + s2); ctx.lineTo(f.x + s2, f.y - s2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function tick(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.drift += f.driftSpeed; f.y += f.speed; f.x += Math.sin(f.drift) * 0.4;
+      if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
+      drawFlake(f);
+    }
+    requestAnimationFrame(tick);
+  }
+  resize();
+  window.addEventListener("resize", function(){ resize(); makeFlakes(reduced ? 30 : 120); });
+  makeFlakes(reduced ? 30 : 120);
+  if (reduced) flakes.forEach(drawFlake); else requestAnimationFrame(tick);
+
+  updatePreview();
+})();
+</script>
+</body>
+</html>
